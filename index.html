@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#101116" />
+  <meta name="description" content="A clean, responsive AI chatbot." />
+  <title>Nova AI — Chat</title>
+  <style>
+    :root{color-scheme:dark;--bg:#101116;--panel:#171922;--panel2:#202330;--line:#2b2f3d;--text:#f4f5f8;--muted:#a1a6b5;--accent:#8b7cff}
+    *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:15px/1.55 Inter,ui-sans-serif,system-ui,-apple-system,Segoe UI,sans-serif;height:100dvh}
+    .app{height:100%;display:grid;grid-template-columns:260px 1fr}.sidebar{background:#14161d;border-right:1px solid var(--line);padding:20px;display:flex;flex-direction:column;gap:18px}
+    .brand{display:flex;align-items:center;gap:10px;font-size:18px;font-weight:750;letter-spacing:.2px}.logo{width:34px;height:34px;border-radius:12px;background:linear-gradient(135deg,#9b8cff,#5b8cff);display:grid;place-items:center;color:white;font-weight:900}
+    button{font:inherit;cursor:pointer}.new-chat{border:1px solid var(--line);background:var(--panel2);color:var(--text);padding:11px 13px;border-radius:12px;text-align:left}.new-chat:hover,.send:hover{filter:brightness(1.12)}
+    .side-note{margin-top:auto;color:var(--muted);font-size:12px}.main{min-width:0;display:flex;flex-direction:column;height:100%}.topbar{height:62px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 24px}.topbar strong{font-size:14px}.status{color:#8edbb2;font-size:12px}
+    .conversation{flex:1;overflow:auto;padding:30px 18px 24px}.thread{max-width:800px;margin:0 auto;display:flex;flex-direction:column;gap:22px}.welcome{text-align:center;margin:auto;max-width:570px;padding:10vh 12px}.welcome h1{font-size:clamp(28px,5vw,42px);line-height:1.12;margin:0 0 12px}.welcome p{color:var(--muted);margin:0 0 24px}.suggestions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.suggestion{background:var(--panel);border:1px solid var(--line);border-radius:13px;padding:13px;text-align:left;color:var(--text)}.suggestion span{display:block;color:var(--muted);font-size:12px;margin-top:3px}
+    .message{display:flex;gap:12px;align-items:flex-start}.avatar{width:32px;height:32px;flex:0 0 32px;border-radius:11px;background:var(--panel2);display:grid;place-items:center;font-size:13px;font-weight:700}.message.user .avatar{background:#5147a6}.bubble{white-space:pre-wrap;overflow-wrap:anywhere;padding:5px 0;max-width:calc(100% - 44px)}.message.assistant .bubble{color:#e5e7ef}.message.user .bubble{color:#fff}.typing{color:var(--muted);font-size:13px}
+    .composer-wrap{padding:14px 18px 20px;border-top:1px solid var(--line)}.composer{max-width:800px;margin:0 auto;background:var(--panel);border:1px solid #3a3e4e;border-radius:17px;padding:10px;display:flex;align-items:flex-end;gap:10px}.composer:focus-within{border-color:var(--accent)}textarea{flex:1;resize:none;max-height:180px;min-height:28px;border:0;outline:0;background:transparent;color:var(--text);font:inherit;padding:5px 3px}textarea::placeholder{color:#858b9b}.send{border:0;border-radius:12px;background:var(--accent);color:white;padding:9px 15px;font-weight:700}.send:disabled{opacity:.45;cursor:not-allowed}.disclaimer{text-align:center;color:#777d8d;font-size:11px;margin:9px 0 0}
+    @media(max-width:650px){.app{grid-template-columns:1fr}.sidebar{display:none}.topbar{padding:0 16px}.conversation{padding:20px 15px}.welcome{padding:7vh 4px}.suggestions{grid-template-columns:1fr}.composer-wrap{padding:12px 12px 16px}}
+  </style>
+</head>
+<body>
+  <div class="app">
+    <aside class="sidebar">
+      <div class="brand"><div class="logo">N</div> Nova AI</div>
+      <button class="new-chat" id="newChat">＋ New chat</button>
+      <div class="side-note">A simple AI assistant.<br/>Your conversations stay in this browser only.</div>
+    </aside>
+    <main class="main">
+      <header class="topbar"><strong>New conversation</strong><span class="status">● Ready</span></header>
+      <section class="conversation" id="conversation" aria-live="polite">
+        <div class="thread" id="thread">
+          <div class="welcome" id="welcome">
+            <h1>What can I help with?</h1>
+            <p>Ask a question, explore an idea, or get help with something you're working on.</p>
+            <div class="suggestions">
+              <button class="suggestion" data-prompt="Explain artificial intelligence in simple words.">✦ Learn something <span>Explain a complex topic simply</span></button>
+              <button class="suggestion" data-prompt="Give me three creative project ideas for a beginner.">✧ Get ideas <span>Explore a new project</span></button>
+              <button class="suggestion" data-prompt="Help me write a clear and friendly email.">↗ Write something <span>Draft or improve text</span></button>
+              <button class="suggestion" data-prompt="Teach me JavaScript with a small example.">⌘ Code with me <span>Understand code step by step</span></button>
+            </div>
+          </div>
+        </div>
+      </section>
+      <div class="composer-wrap">
+        <form class="composer" id="chatForm">
+          <textarea id="prompt" rows="1" placeholder="Message Nova AI..." aria-label="Your message"></textarea>
+          <button class="send" id="send" type="submit">Send ↑</button>
+        </form>
+        <p class="disclaimer">AI can make mistakes. Check important information.</p>
+      </div>
+    </main>
+  </div>
+  <script>
+    const form=document.getElementById('chatForm'),input=document.getElementById('prompt'),send=document.getElementById('send'),thread=document.getElementById('thread'),conversation=document.getElementById('conversation'),welcome=document.getElementById('welcome');
+    let messages=[];
+    function addMessage(role,content){const row=document.createElement('div');row.className='message '+role;const avatar=document.createElement('div');avatar.className='avatar';avatar.textContent=role==='user'?'You':'N';const bubble=document.createElement('div');bubble.className='bubble';bubble.textContent=content;row.append(avatar,bubble);thread.append(row);conversation.scrollTop=conversation.scrollHeight;return bubble}
+    function resize(){input.style.height='auto';input.style.height=Math.min(input.scrollHeight,180)+'px'}
+    input.addEventListener('input',resize);input.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();form.requestSubmit()}});
+    document.querySelectorAll('.suggestion').forEach(b=>b.addEventListener('click',()=>{input.value=b.dataset.prompt;resize();form.requestSubmit()}));
+    document.getElementById('newChat').addEventListener('click',resetChat);
+    function resetChat(){messages=[];thread.innerHTML='';thread.append(welcome);welcome.style.display='block';document.querySelector('.topbar strong').textContent='New conversation';input.focus()}
+    form.addEventListener('submit',async e=>{
+      e.preventDefault();const text=input.value.trim();if(!text||send.disabled)return;
+      if(welcome.isConnected)welcome.remove();document.querySelector('.topbar strong').textContent='Conversation';
+      input.value='';resize();messages.push({role:'user',content:text});addMessage('user',text);
+      send.disabled=true;const pending=addMessage('assistant','Thinking…');pending.classList.add('typing');
+      try{
+        const response=await fetch('/api/chat',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({messages})});
+        const data=await response.json();if(!response.ok)throw new Error(data.error||'Something went wrong.');
+        pending.classList.remove('typing');pending.textContent=data.reply;messages.push({role:'assistant',content:data.reply});
+      }catch(err){pending.classList.remove('typing');pending.textContent='Error: '+err.message;messages.pop()}
+      finally{send.disabled=false;input.focus();conversation.scrollTop=conversation.scrollHeight}
+    });
+  </script>
+</body>
+</html>
