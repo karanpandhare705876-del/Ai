@@ -86,7 +86,7 @@
         if(!response.ok)throw new Error(data.error||'The request could not be completed.');
         if(typeof data.reply!=='string'||!data.reply.trim())throw new Error('The AI returned an empty response. Please try again.');
         pending.classList.remove('typing');pending.textContent=data.reply;const copyWrap=pending.parentElement;const actions=document.createElement('div');actions.className='message-tools';const copy=document.createElement('button');copy.className='tool-btn';copy.textContent='Copy';copy.addEventListener('click',async()=>{try{await navigator.clipboard.writeText(data.reply);copy.textContent='Copied'}catch{copy.textContent='Copy unavailable'}});actions.append(copy);copyWrap.append(actions);messages.push({role:'assistant',content:data.reply});saveActive();statusEl.textContent='● Ready';
-      }catch(err){pending.classList.remove('typing');pending.classList.add('error');pending.textContent='Could not get a reply: '+err.message+' You can try sending your message again.';statusEl.textContent='● Error';messages.pop();saveActive()}
+      }catch(err){pending.classList.remove('typing');pending.classList.add('error');pending.textContent='Could not get a reply: '+err.message+' You can try sending your message again.';statusEl.textContent='● Error';saveActive()}
       finally{busy=false;send.disabled=false;input.focus();conversation.scrollTop=conversation.scrollHeight}
     });
   </script>
