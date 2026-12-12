@@ -1,17 +1,15 @@
 # Nova AI Chatbot
 
-Nova AI is a responsive AI assistant with a browser-based chat interface and a server-side OpenAI API route.
+Nova AI is a responsive AI assistant with a browser-based chat interface and a secure server-side API.
 
 ## Features
 
-- Responsive desktop and mobile chat interface
-- Multi-turn conversations with recent context
-- Local chat history saved in the current browser
-- Open previous conversations and start new ones
-- Copy assistant replies
-- Prompt suggestions and Enter-to-send support (Shift+Enter for a new line)
+- Responsive dark interface for desktop and mobile
+- Multi-turn conversations with recent chat history saved locally in the current browser
+- Copy assistant responses
+- Clear saved chat history
 - Server-side OpenAI API integration; the API key is never sent to browser JavaScript
-- Input validation, bounded conversation context, and clearer error handling
+- Input validation, bounded conversation context, and friendly error handling
 - No frontend framework or build step required
 
 ## Run locally
@@ -36,15 +34,15 @@ Nova AI is a responsive AI assistant with a browser-based chat interface and a s
 
 Import this repository into Vercel. In **Project Settings → Environment Variables**, add:
 
-- `OPENAI_API_KEY` — your secret OpenAI API key
+- `OPENAI_API_KEY` — your secret API key
 - `OPENAI_MODEL` — optional model name; defaults to `gpt-4o-mini`
 
-Redeploy after adding or changing environment variables.
+Redeploy after adding environment variables.
 
-## Important notes
+## Privacy and security
 
 - Never put your API key in `index.html` or any browser-side JavaScript.
-- API usage may incur charges under your OpenAI API account.
-- Chat history is stored in the browser's local storage. It is not synced between devices and may be lost if browser data is cleared.
-- This starter does not include user accounts, cloud-synced history, or production-grade rate limiting.
-- AI responses can be incorrect; verify important information.
+- Conversation history is stored in the browser's local storage on that device. It is not synced between devices and can be cleared from the sidebar.
+- The server sends the recent conversation context to the configured AI provider to generate replies.
+- API usage may incur charges under your API provider account.
+- This starter does not include user accounts or cloud-saved chat history.
