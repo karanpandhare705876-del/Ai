@@ -15,6 +15,11 @@ export default async function handler(req, res) {
   }
 
   const incoming = Array.isArray(req.body?.messages) ? req.body.messages : [];
+  const latestMessage = incoming[incoming.length - 1];
+  if (latestMessage?.role === "user" && typeof latestMessage.content === "string" && latestMessage.content.trim().length > MAX_MESSAGE_LENGTH) {
+    return res.status(413).json({ error: "Your message is too long. Please keep it under 6,000 characters." });
+  }
+
   const messages = incoming
     .filter((m) => m && ["user", "assistant"].includes(m.role) && typeof m.content === "string")
     .slice(-MAX_MESSAGES)
@@ -23,10 +28,6 @@ export default async function handler(req, res) {
 
   if (!messages.length || messages[messages.length - 1].role !== "user") {
     return res.status(400).json({ error: "Send a message to start chatting." });
-  }
-
-  if (messages[messages.length - 1].content.length > MAX_MESSAGE_LENGTH) {
-    return res.status(413).json({ error: "Your message is too long. Please keep it under 6,000 characters." });
   }
 
   try {
@@ -45,7 +46,8 @@ export default async function handler(req, res) {
           },
           ...messages
         ],
-        temperature: 0.7
+        temperature: 0.7,
+        max_tokens: 1200
       })
     });
 
